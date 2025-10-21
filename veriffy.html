@@ -1,0 +1,2382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kodrael Cuts - Daily Updates</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary-color: #1a1a1a;
+            --secondary-color: #f5f5f5;
+            --accent-color: #d4af37;
+            --text-color: #333;
+            --light-text: #fff;
+            --danger-color: #e74c3c;
+            --success-color: #27ae60;
+        }
+
+        body {
+            background-color: var(--secondary-color);
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+
+        /* Header & Navigation */
+        header {
+            background-color: var(--primary-color);
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 5%;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--accent-color);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            position: relative;
+        }
+
+        .logo i {
+            margin-right: 0.5rem;
+        }
+
+        /* Hidden login trigger - double click on logo */
+        .logo::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 10;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            align-items: center;
+        }
+
+        .nav-links li {
+            margin-left: 2rem;
+            position: relative;
+        }
+
+        .nav-links a {
+            color: var(--light-text);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--accent-color);
+        }
+
+        .auth-section {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-info {
+            color: var(--accent-color);
+            font-weight: 500;
+        }
+
+        .auth-btn {
+            background-color: var(--accent-color);
+            color: var(--primary-color);
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .auth-btn:hover {
+            background-color: #e6c35a;
+            transform: translateY(-2px);
+        }
+
+        .logout-btn {
+            background-color: var(--danger-color);
+            color: white;
+        }
+
+        .logout-btn:hover {
+            background-color: #c0392b;
+        }
+
+        .new-post-btn {
+            background-color: var(--success-color);
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .new-post-btn:hover {
+            background-color: #229954;
+        }
+
+        .new-post-btn::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 5px;
+            height: 5px;
+            background: rgba(255, 255, 255, 0.5);
+            opacity: 0;
+            border-radius: 100%;
+            transform: scale(1, 1) translate(-50%);
+            transform-origin: 50% 50%;
+        }
+
+        .new-post-btn:focus:not(:active)::after {
+            animation: ripple 1s ease-out;
+        }
+
+        @keyframes ripple {
+            0% {
+                transform: scale(0, 0);
+                opacity: 1;
+            }
+            20% {
+                transform: scale(25, 25);
+                opacity: 1;
+            }
+            100% {
+                opacity: 0;
+                transform: scale(40, 40);
+            }
+        }
+
+        /* Mobile Menu Button */
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            color: var(--light-text);
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 5px;
+            transition: all 0.3s;
+            z-index: 1001;
+        }
+
+        .mobile-menu-btn:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .mobile-menu-btn i {
+            margin-right: 0.5rem;
+        }
+
+        /* Notifications Dropdown */
+        .notifications-dropdown {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            width: 350px;
+            max-height: 400px;
+            overflow-y: auto;
+            display: none;
+            z-index: 1001;
+        }
+
+        .notifications-dropdown.active {
+            display: block;
+        }
+
+        .notifications-header {
+            padding: 1rem;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .notifications-header h3 {
+            color: var(--primary-color);
+            font-size: 1.1rem;
+        }
+
+        .mark-all-read {
+            color: var(--accent-color);
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+
+        .notification-item {
+            padding: 1rem;
+            border-bottom: 1px solid #f0f0f0;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .notification-item:hover {
+            background-color: #f9f9f9;
+        }
+
+        .notification-item.unread {
+            background-color: #f8f8f8;
+            border-left: 3px solid var(--accent-color);
+        }
+
+        .notification-content {
+            display: flex;
+            align-items: flex-start;
+        }
+
+        .notification-image {
+            width: 50px;
+            height: 50px;
+            border-radius: 5px;
+            object-fit: cover;
+            margin-right: 1rem;
+            flex-shrink: 0;
+        }
+
+        .notification-text {
+            flex-grow: 1;
+        }
+
+        .notification-title {
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-bottom: 0.3rem;
+            font-size: 0.95rem;
+        }
+
+        .notification-time {
+            font-size: 0.8rem;
+            color: #888;
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background-color: var(--danger-color);
+            color: white;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            font-weight: bold;
+        }
+
+        /* Hero Section */
+        .hero {
+            height: 60vh;
+            background: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)), url('https://picsum.photos/seed/barbershop/1920/1080.jpg');
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            color: var(--light-text);
+            padding: 0 5%;
+        }
+
+        .hero h1 {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            color: var(--accent-color);
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .hero p {
+            font-size: 1.5rem;
+            max-width: 800px;
+            margin-bottom: 2rem;
+        }
+
+        /* Live Visitors Section - HIDDEN FROM PUBLIC */
+        .live-visitors {
+            padding: 3rem 5%;
+            background: linear-gradient(135deg, var(--primary-color), #2a2a2a);
+            color: var(--light-text);
+            display: none; /* Hidden by default */
+        }
+
+        .live-visitors.admin-visible {
+            display: block; /* Only visible when logged in */
+        }
+
+        .live-visitors-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .live-visitors h2 {
+            font-size: 2rem;
+            margin-bottom: 2rem;
+            color: var(--accent-color);
+        }
+
+        .visitors-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .visitor-stat-card {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 1.5rem;
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: transform 0.3s;
+        }
+
+        .visitor-stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .visitor-stat-card i {
+            font-size: 2.5rem;
+            color: var(--accent-color);
+            margin-bottom: 1rem;
+        }
+
+        .visitor-stat-card h3 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .visitor-stat-card p {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        .live-visitor-list {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 1.5rem;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .live-visitor-item {
+            display: flex;
+            align-items: center;
+            padding: 0.8rem;
+            margin-bottom: 0.5rem;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            transition: background-color 0.3s;
+        }
+
+        .live-visitor-item:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .visitor-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--accent-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 1rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .visitor-info {
+            flex-grow: 1;
+            text-align: left;
+        }
+
+        .visitor-name {
+            font-weight: 600;
+            margin-bottom: 0.2rem;
+        }
+
+        .visitor-activity {
+            font-size: 0.8rem;
+            opacity: 0.7;
+        }
+
+        .visitor-status {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--success-color);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        /* Daily Updates Section */
+        .updates {
+            padding: 5rem 5%;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: var(--primary-color);
+        }
+
+        .section-subtitle {
+            text-align: center;
+            max-width: 800px;
+            margin: 0 auto 3rem;
+            color: #666;
+        }
+
+        .updates-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .update-card {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s;
+            position: relative;
+        }
+
+        .update-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .update-image-container {
+            width: 100%;
+            height: 250px;
+            background-color: #f0f0f0;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .update-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .image-placeholder {
+            font-size: 3rem;
+            color: #ccc;
+        }
+
+        .update-content {
+            padding: 1.5rem;
+        }
+
+        .update-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .update-date {
+            color: var(--accent-color);
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+
+        .delete-btn {
+            background-color: var(--danger-color);
+            color: white;
+            border: none;
+            padding: 0.3rem 0.6rem;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: none; /* Hidden by default */
+        }
+
+        .delete-btn.admin-only {
+            display: block; /* Only visible when logged in */
+        }
+
+        .delete-btn:hover {
+            background-color: #c0392b;
+        }
+
+        .update-title {
+            font-size: 1.3rem;
+            margin-bottom: 0.5rem;
+            color: var(--primary-color);
+        }
+
+        .update-description {
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .share-buttons {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .share-btn {
+            background-color: #f0f0f0;
+            color: var(--text-color);
+            border: none;
+            padding: 0.4rem 0.8rem;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.9rem;
+            flex: 1;
+            min-width: 80px;
+            text-align: center;
+        }
+
+        .share-btn:hover {
+            background-color: #e0e0e0;
+        }
+
+        .share-btn.whatsapp {
+            background-color: #25D366;
+            color: white;
+        }
+
+        .share-btn.facebook {
+            background-color: #1877F2;
+            color: white;
+        }
+
+        .share-btn.twitter {
+            background-color: #1DA1F2;
+            color: white;
+        }
+
+        /* Login Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 2.5rem;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            max-width: 400px;
+            width: 90%;
+            position: relative;
+        }
+
+        .modal-content h2 {
+            color: var(--primary-color);
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.8rem;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-family: inherit;
+            font-size: 1rem;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--accent-color);
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #666;
+        }
+
+        /* Admin Panel - HIDDEN FROM PUBLIC */
+        .admin-panel {
+            display: none; /* Hidden by default */
+            position: fixed;
+            top: 70px;
+            right: 20px;
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            z-index: 999;
+            max-width: 400px;
+            width: 90%;
+            max-height: calc(100vh - 100px);
+            overflow-y: auto;
+        }
+
+        .admin-panel.active {
+            display: block;
+        }
+
+        .admin-panel h3 {
+            color: var(--primary-color);
+            margin-bottom: 1.5rem;
+            position: sticky;
+            top: 0;
+            background: white;
+            padding-bottom: 0.5rem;
+            z-index: 1;
+        }
+
+        .file-input-wrapper {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+            width: 100%;
+        }
+
+        .file-input-wrapper input[type=file] {
+            position: absolute;
+            left: -9999px;
+        }
+
+        .file-input-label {
+            display: block;
+            padding: 0.8rem;
+            background-color: var(--secondary-color);
+            border: 2px dashed var(--accent-color);
+            border-radius: 5px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .file-input-label:hover {
+            background-color: #e8e8e8;
+        }
+
+        .image-preview {
+            margin-top: 1rem;
+            max-width: 100%;
+            border-radius: 5px;
+            display: none;
+        }
+
+        .image-preview.active {
+            display: block;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 0.8rem 2rem;
+            background-color: var(--accent-color);
+            color: var(--primary-color);
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: bold;
+            transition: all 0.3s;
+            border: none;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 1rem;
+        }
+
+        .btn:hover {
+            background-color: #e6c35a;
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background-color: var(--success-color);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background-color: #229954;
+        }
+
+        /* View Counter - HIDDEN FROM PUBLIC */
+        .view-counter {
+            background-color: rgba(255, 255, 255, 0.1);
+            padding: 1rem;
+            border-radius: 8px;
+            margin-top: 1rem;
+            display: none; /* Hidden by default */
+        }
+
+        .view-counter.active {
+            display: block;
+        }
+
+        .view-counter h4 {
+            color: var(--accent-color);
+            margin-bottom: 0.5rem;
+            font-size: 1rem;
+        }
+
+        .view-counter p {
+            font-size: 0.9rem;
+            margin-bottom: 0.3rem;
+        }
+
+        /* About Section */
+        .about {
+            padding: 5rem 5%;
+            background-color: var(--primary-color);
+            color: var(--light-text);
+        }
+
+        .about-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .ceo-profile {
+            background-color: rgba(255, 255, 255, 0.1);
+            padding: 2rem;
+            border-radius: 10px;
+            margin-top: 2rem;
+        }
+
+        .ceo-profile h3 {
+            color: var(--accent-color);
+            margin-bottom: 1rem;
+        }
+
+        /* Contact Section */
+        .contact {
+            padding: 5rem 5%;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .contact-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .contact-item {
+            display: flex;
+            align-items: center;
+            padding: 1.5rem;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .contact-item i {
+            font-size: 2rem;
+            color: var(--accent-color);
+            margin-right: 1rem;
+        }
+
+        .contact-item h3 {
+            margin-bottom: 0.5rem;
+        }
+
+        /* Footer */
+        footer {
+            background-color: var(--primary-color);
+            color: var(--light-text);
+            padding: 2rem 5%;
+            text-align: center;
+        }
+
+        .social-links {
+            margin-bottom: 1rem;
+        }
+
+        .social-links a {
+            color: var(--light-text);
+            font-size: 1.5rem;
+            margin: 0 0.5rem;
+            transition: color 0.3s;
+        }
+
+        .social-links a:hover {
+            color: var(--accent-color);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .mobile-menu-btn {
+                display: flex;
+                align-items: center;
+            }
+
+            .nav-links {
+                position: fixed;
+                top: 0;
+                left: -100%;
+                width: 280px;
+                height: 100vh;
+                background-color: var(--primary-color);
+                flex-direction: column;
+                align-items: flex-start;
+                padding: 5rem 2rem 2rem;
+                transition: left 0.3s ease;
+                box-shadow: 2px 0 10px rgba(0, 0, 0, 0.2);
+                z-index: 999;
+                overflow-y: auto;
+            }
+
+            .nav-links.active {
+                left: 0;
+            }
+
+            .nav-links li {
+                margin: 0.8rem 0;
+                width: 100%;
+            }
+
+            .nav-links a {
+                display: block;
+                padding: 0.8rem 1rem;
+                width: 100%;
+                border-radius: 5px;
+                transition: background-color 0.3s;
+            }
+
+            .nav-links a:hover {
+                background-color: rgba(255, 255, 255, 0.1);
+            }
+
+            .auth-section {
+                flex-direction: column;
+                gap: 1rem;
+                width: 100%;
+                margin-top: 2rem;
+                padding-top: 2rem;
+                border-top: 1px solid rgba(255, 255, 255, 0.2);
+            }
+
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+
+            .hero p {
+                font-size: 1.2rem;
+            }
+
+            .admin-panel {
+                right: 10px;
+                left: 10px;
+                width: auto;
+                max-height: calc(100vh - 90px);
+            }
+
+            .notifications-dropdown {
+                width: 90%;
+                right: 5%;
+                left: 5%;
+            }
+
+            .visitors-stats {
+                grid-template-columns: 1fr;
+            }
+
+            .updates-grid {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+
+            .update-card {
+                margin: 0 0.5rem;
+            }
+
+            .update-image-container {
+                height: 200px;
+            }
+
+            .update-title {
+                font-size: 1.1rem;
+            }
+
+            .update-description {
+                font-size: 0.95rem;
+            }
+
+            .share-buttons {
+                gap: 0.3rem;
+            }
+
+            .share-btn {
+                font-size: 0.8rem;
+                padding: 0.3rem 0.6rem;
+                min-width: 70px;
+            }
+
+            /* Overlay for mobile menu */
+            .mobile-menu-overlay {
+                display: none;
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background-color: rgba(0, 0, 0, 0.5);
+                z-index: 998;
+            }
+
+            .mobile-menu-overlay.active {
+                display: block;
+            }
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: var(--primary-color);
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 5px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            transform: translateX(400px);
+            transition: transform 0.3s;
+            z-index: 10000;
+        }
+
+        .toast.show {
+            transform: translateX(0);
+        }
+
+        .toast.success {
+            background-color: var(--success-color);
+        }
+
+        .toast.error {
+            background-color: var(--danger-color);
+        }
+
+        /* Loading State */
+        .loading {
+            text-align: center;
+            padding: 2rem;
+            color: #666;
+        }
+
+        .loading i {
+            font-size: 2rem;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Scrollbar styling */
+        .admin-panel::-webkit-scrollbar,
+        .live-visitor-list::-webkit-scrollbar,
+        .nav-links::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .admin-panel::-webkit-scrollbar-track,
+        .live-visitor-list::-webkit-scrollbar-track,
+        .nav-links::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        .admin-panel::-webkit-scrollbar-thumb,
+        .live-visitor-list::-webkit-scrollbar-thumb,
+        .nav-links::-webkit-scrollbar-thumb {
+            background: var(--accent-color);
+            border-radius: 10px;
+        }
+
+        .admin-panel::-webkit-scrollbar-thumb:hover,
+        .live-visitor-list::-webkit-scrollbar-thumb:hover,
+        .nav-links::-webkit-scrollbar-thumb:hover {
+            background: #e6c35a;
+        }
+
+        /* Real-time indicator - HIDDEN FROM PUBLIC */
+        .realtime-indicator {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            background-color: rgba(39, 174, 96, 0.9);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            display: none; /* Hidden by default */
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .realtime-indicator.admin-visible {
+            display: flex; /* Only visible when logged in */
+        }
+
+        .realtime-indicator i {
+            margin-right: 0.5rem;
+            animation: pulse 2s infinite;
+        }
+
+        /* Viral Post Badge */
+        .viral-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background-color: var(--danger-color);
+            color: white;
+            padding: 0.3rem 0.6rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+            animation: pulse 2s infinite;
+        }
+
+        .viral-badge i {
+            font-size: 0.7rem;
+        }
+
+        /* Hidden login hint */
+        .login-hint {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            font-size: 0.7rem;
+            color: rgba(255, 255, 255, 0.2);
+            z-index: 1;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- Mobile Menu Overlay -->
+    <div class="mobile-menu-overlay" id="mobileMenuOverlay" onclick="toggleMobileMenu()"></div>
+
+    <!-- Header & Navigation -->
+    <header>
+        <nav>
+            <a href="#home" class="logo" ondblclick="showLoginModal()">
+                <i class="fas fa-cut"></i> Kodrael Cuts
+            </a>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="#home" onclick="closeMobileMenu()">Home</a></li>
+                <li><a href="#updates" onclick="closeMobileMenu()">Daily Updates</a></li>
+                <li><a href="#about" onclick="closeMobileMenu()">About</a></li>
+                <li><a href="#contact" onclick="closeMobileMenu()">Contact</a></li>
+                <li class="auth-section">
+                    <span class="user-info" id="userInfo" style="display: none;">
+                        <i class="fas fa-user"></i> <span id="username"></span>
+                    </span>
+                    <button class="auth-btn logout-btn" id="logoutBtn" onclick="logout()" style="display: none;">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </button>
+                    <button class="auth-btn new-post-btn" id="newPostBtn" onclick="toggleAdminPanel()" style="display: none;">
+                        <i class="fas fa-plus"></i> New Post
+                    </button>
+                    <li style="position: relative; width: 100%;">
+                        <a href="#" id="notificationsLink" onclick="toggleNotifications(event)">
+                            <i class="fas fa-bell"></i> Updates
+                            <span class="notification-badge" id="notificationBadge" style="display: none;">0</span>
+                        </a>
+                        <div class="notifications-dropdown" id="notificationsDropdown">
+                            <div class="notifications-header">
+                                <h3>Recent Updates</h3>
+                                <span class="mark-all-read" onclick="markAllAsRead()">Mark all as read</span>
+                            </div>
+                            <div id="notificationsList">
+                                <!-- Notifications will be dynamically added here -->
+                            </div>
+                        </div>
+                    </li>
+                </li>
+            </ul>
+            <button class="mobile-menu-btn" onclick="toggleMobileMenu()">
+                <i class="fas fa-bars"></i> Menu
+            </button>
+        </nav>
+    </header>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero">
+        <h1>Kodrael Cuts</h1>
+        <p>Daily Updates from Israel Oko - Fresh Cuts Every Day!</p>
+    </section>
+
+    <!-- Live Visitors Section - HIDDEN FROM PUBLIC -->
+    <section id="live-visitors" class="live-visitors">
+        <div class="live-visitors-container">
+            <h2><i class="fas fa-users"></i> Live Website Visitors</h2>
+            
+            <div class="visitors-stats">
+                <div class="visitor-stat-card">
+                    <i class="fas fa-eye"></i>
+                    <h3 id="currentLiveCount">0</h3>
+                    <p>Currently Online</p>
+                </div>
+                <div class="visitor-stat-card">
+                    <i class="fas fa-user-clock"></i>
+                    <h3 id="todayTotalCount">0</h3>
+                    <p>Today's Visitors</p>
+                </div>
+                <div class="visitor-stat-card">
+                    <i class="fas fa-chart-line"></i>
+                    <h3 id="peakVisitors">0</h3>
+                    <p>Peak Today</p>
+                </div>
+                <div class="visitor-stat-card">
+                    <i class="fas fa-globe"></i>
+                    <h3 id="totalVisitors">0</h3>
+                    <p>Total All Time</p>
+                </div>
+            </div>
+
+            <div class="live-visitor-list" id="liveVisitorList">
+                <h3 style="margin-bottom: 1rem; color: var(--accent-color);">Active Visitors Now</h3>
+                <div id="liveVisitorsList">
+                    <!-- Live visitors will be displayed here -->
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Daily Updates Section -->
+    <section id="updates" class="updates">
+        <h2 class="section-title">Daily Haircut Updates</h2>
+        <p class="section-subtitle">Check out our latest work - updated daily with fresh styles and cuts!</p>
+        
+        <div class="updates-grid" id="updatesGrid">
+            <div class="loading">
+                <i class="fas fa-spinner"></i>
+                <p>Loading updates...</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Login Modal -->
+    <div class="modal" id="loginModal">
+        <div class="modal-content">
+            <button class="close-modal" onclick="closeLoginModal()">
+                <i class="fas fa-times"></i>
+            </button>
+            <h2>Owner Login</h2>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="usernameInput" placeholder="Enter username" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="passwordInput" placeholder="Enter password" required>
+                </div>
+                <button type="submit" class="btn btn-success">
+                    <i class="fas fa-sign-in-alt"></i> Login
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Admin Panel - HIDDEN FROM PUBLIC -->
+    <div class="admin-panel" id="adminPanel">
+        <button class="close-modal" onclick="toggleAdminPanel()">
+            <i class="fas fa-times"></i>
+        </button>
+        <h3>Create New Post</h3>
+        <form id="postForm">
+            <div class="form-group">
+                <label for="postTitle">Title</label>
+                <input type="text" id="postTitle" placeholder="e.g., Fresh Fade Today" required>
+            </div>
+            <div class="form-group">
+                <label for="postDescription">Description</label>
+                <textarea id="postDescription" rows="4" placeholder="Describe the haircut style..." required></textarea>
+            </div>
+            <div class="form-group">
+                <label>Upload Image (Optional)</label>
+                <div class="file-input-wrapper">
+                    <input type="file" id="postImage" accept="image/*" onchange="previewImage(event)">
+                    <label for="postImage" class="file-input-label">
+                        <i class="fas fa-cloud-upload-alt"></i> Choose Image
+                    </label>
+                </div>
+                <img id="imagePreview" class="image-preview" alt="Preview">
+            </div>
+            <button type="submit" class="btn">
+                <i class="fas fa-paper-plane"></i> Post Update
+            </button>
+        </form>
+        
+        <!-- View Counter - Only visible when logged in -->
+        <div class="view-counter" id="viewCounter">
+            <h4><i class="fas fa-chart-line"></i> Website Analytics</h4>
+            <p>Total Views: <span id="totalViews">0</span></p>
+            <p>Unique Visitors: <span id="uniqueVisitors">0</span></p>
+            <p>Today's Views: <span id="todayViews">0</span></p>
+            <p>Current Time: <span id="currentTime">--:--:--</span></p>
+        </div>
+    </div>
+
+    <!-- About Section -->
+    <section id="about" class="about">
+        <div class="about-container">
+            <h2 class="section-title">About Kodrael Cuts</h2>
+            <p class="section-subtitle">Founded with a passion for precision and style, Kodrael Cuts has been redefining the barbershop experience since 2015.</p>
+            
+            <div class="ceo-profile">
+                <h3>Meet Our CEO - Israel Oko</h3>
+                <p>Israel Oko is the visionary behind Kodrael Cuts, bringing over 15 years of experience in the grooming industry. With a background in both traditional barbering and modern styling techniques, Israel has cultivated a team of talented professionals who share his commitment to excellence.</p>
+                <p>"Every haircut tells a story," Israel says. "Our job is to help our clients tell their best story through style. We're not just cutting hair; we're crafting confidence."</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="contact">
+        <h2 class="section-title">Get In Touch</h2>
+        <p class="section-subtitle">Visit us for your next haircut - Open Every Day!</p>
+        
+        <div class="contact-info">
+            <div class="contact-item">
+                <i class="fas fa-map-marker-alt"></i>
+                <div>
+                    <h3>Address</h3>
+                    <p>123 Style Street, Fashion District, NY 10001</p>
+                </div>
+            </div>
+            <div class="contact-item">
+                <i class="fas fa-phone"></i>
+                <div>
+                    <h3>Phone</h3>
+                    <p><a href="tel:+15551234567" onclick="trackExternalLink('phone')">(555) 123-4567</a></p>
+                </div>
+            </div>
+            <div class="contact-item">
+                <i class="fas fa-clock"></i>
+                <div>
+                    <h3>Hours</h3>
+                    <p>Open Every Day: 9:00 AM - 8:00 PM</p>
+                </div>
+            </div>
+            <div class="contact-item">
+                <i class="fab fa-whatsapp"></i>
+                <div>
+                    <h3>WhatsApp</h3>
+                    <p><a href="https://wa.me/15551234567?text=Hi%20I'm%20interested%20in%20booking%20an%20appointment" target="_blank" onclick="trackExternalLink('whatsapp')">Chat with us</a></p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="social-links">
+            <a href="https://facebook.com" target="_blank" onclick="trackExternalLink('facebook')"><i class="fab fa-facebook"></i></a>
+            <a href="https://instagram.com" target="_blank" onclick="trackExternalLink('instagram')"><i class="fab fa-instagram"></i></a>
+            <a href="https://twitter.com" target="_blank" onclick="trackExternalLink('twitter')"><i class="fab fa-twitter"></i></a>
+            <a href="https://youtube.com" target="_blank" onclick="trackExternalLink('youtube')"><i class="fab fa-youtube"></i></a>
+        </div>
+        <p>&copy; 2023 Kodrael Cuts by Israel Oko. All rights reserved.</p>
+    </footer>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast"></div>
+    
+    <!-- Real-time Indicator - HIDDEN FROM PUBLIC -->
+    <div class="realtime-indicator" id="realtimeIndicator">
+        <i class="fas fa-circle"></i> Live Updates
+    </div>
+
+    <!-- Hidden login hint -->
+    <div class="login-hint">Double-click the logo to login</div>
+
+    <script>
+        // Configuration
+        const OWNER_CREDENTIALS = {
+            username: 'oko',
+            password: '12345678'
+        };
+
+        // Initialize posts from localStorage
+        let posts = [];
+        let isLoggedIn = localStorage.getItem('kodraelLoggedIn') === 'true';
+        let readNotifications = JSON.parse(localStorage.getItem('kodraelReadNotifications')) || [];
+        let realtimeTimer;
+        let visitorHeartbeat;
+
+        // Live Visitor Tracking System
+        class LiveVisitorTracker {
+            constructor() {
+                this.visitorId = this.getOrCreateVisitorId();
+                this.visitors = this.loadVisitors();
+                this.heartbeatInterval = null;
+                this.cleanupInterval = null;
+                this.init();
+            }
+
+            getOrCreateVisitorId() {
+                let visitorId = sessionStorage.getItem('currentVisitorId');
+                if (!visitorId) {
+                    visitorId = 'visitor_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+                    sessionStorage.setItem('currentVisitorId', visitorId);
+                }
+                return visitorId;
+            }
+
+            loadVisitors() {
+                const stored = localStorage.getItem('liveVisitors');
+                return stored ? JSON.parse(stored) : {};
+            }
+
+            saveVisitors() {
+                localStorage.setItem('liveVisitors', JSON.stringify(this.visitors));
+            }
+
+            init() {
+                // Register current visitor
+                this.registerVisitor();
+                
+                // Start heartbeat
+                this.startHeartbeat();
+                
+                // Start cleanup of inactive visitors
+                this.startCleanup();
+                
+                // Update display
+                this.updateDisplay();
+            }
+
+            registerVisitor() {
+                const now = Date.now();
+                const userAgent = navigator.userAgent;
+                const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(userAgent);
+                
+                this.visitors[this.visitorId] = {
+                    id: this.visitorId,
+                    firstVisit: this.visitors[this.visitorId]?.firstVisit || now,
+                    lastSeen: now,
+                    pageViews: (this.visitors[this.visitorId]?.pageViews || 0) + 1,
+                    isMobile: isMobile,
+                    browser: this.getBrowserName(userAgent),
+                    sessionId: sessionStorage.getItem('sessionId') || this.createSessionId()
+                };
+
+                // Update session storage
+                sessionStorage.setItem('sessionId', this.visitors[this.visitorId].sessionId);
+                
+                this.saveVisitors();
+                this.updateStats();
+            }
+
+            createSessionId() {
+                return 'session_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+            }
+
+            getBrowserName(userAgent) {
+                if (userAgent.indexOf("Chrome") > -1) return "Chrome";
+                if (userAgent.indexOf("Safari") > -1) return "Safari";
+                if (userAgent.indexOf("Firefox") > -1) return "Firefox";
+                if (userAgent.indexOf("Edge") > -1) return "Edge";
+                if (userAgent.indexOf("Opera") > -1) return "Opera";
+                return "Other";
+            }
+
+            startHeartbeat() {
+                this.heartbeatInterval = setInterval(() => {
+                    this.updateLastSeen();
+                }, 5000); // Update every 5 seconds
+            }
+
+            updateLastSeen() {
+                if (this.visitors[this.visitorId]) {
+                    this.visitors[this.visitorId].lastSeen = Date.now();
+                    this.saveVisitors();
+                }
+            }
+
+            startCleanup() {
+                this.cleanupInterval = setInterval(() => {
+                    this.cleanupInactiveVisitors();
+                }, 10000); // Check every 10 seconds
+            }
+
+            cleanupInactiveVisitors() {
+                const now = Date.now();
+                const inactiveThreshold = 60000; // 1 minute
+                let cleaned = false;
+
+                Object.keys(this.visitors).forEach(id => {
+                    if (now - this.visitors[id].lastSeen > inactiveThreshold) {
+                        delete this.visitors[id];
+                        cleaned = true;
+                    }
+                });
+
+                if (cleaned) {
+                    this.saveVisitors();
+                    this.updateDisplay();
+                }
+            }
+
+            getCurrentLiveCount() {
+                const now = Date.now();
+                const activeThreshold = 60000; // 1 minute
+                return Object.values(this.visitors).filter(v => now - v.lastSeen < activeThreshold).length;
+            }
+
+            getTodayVisitors() {
+                const today = new Date().toDateString();
+                const todayStart = new Date(today).getTime();
+                return Object.values(this.visitors).filter(v => v.firstVisit >= todayStart).length;
+            }
+
+            getTotalVisitors() {
+                return Object.keys(this.visitors).length;
+            }
+
+            getPeakToday() {
+                const today = new Date().toDateString();
+                const peakKey = `peak_${today}`;
+                const currentCount = this.getCurrentLiveCount();
+                const storedPeak = parseInt(localStorage.getItem(peakKey) || '0');
+                
+                if (currentCount > storedPeak) {
+                    localStorage.setItem(peakKey, currentCount.toString());
+                    return currentCount;
+                }
+                return storedPeak;
+            }
+
+            updateStats() {
+                document.getElementById('currentLiveCount').textContent = this.getCurrentLiveCount();
+                document.getElementById('todayTotalCount').textContent = this.getTodayVisitors();
+                document.getElementById('peakVisitors').textContent = this.getPeakToday();
+                document.getElementById('totalVisitors').textContent = this.getTotalVisitors();
+            }
+
+            updateDisplay() {
+                this.updateStats();
+                this.updateLiveVisitorsList();
+            }
+
+            updateLiveVisitorsList() {
+                const listContainer = document.getElementById('liveVisitorsList');
+                const now = Date.now();
+                const activeThreshold = 60000; // 1 minute
+                
+                const activeVisitors = Object.values(this.visitors).filter(v => now - v.lastSeen < activeThreshold);
+                
+                if (activeVisitors.length === 0) {
+                    listContainer.innerHTML = '<p style="text-align: center; opacity: 0.7;">No active visitors at the moment</p>';
+                    return;
+                }
+
+                listContainer.innerHTML = activeVisitors.map(visitor => {
+                    const timeAgo = this.formatTimeAgo(now - visitor.lastSeen);
+                    const initial = visitor.browser.charAt(0).toUpperCase();
+                    const deviceIcon = visitor.isMobile ? 'fa-mobile-alt' : 'fa-desktop';
+                    
+                    return `
+                        <div class="live-visitor-item">
+                            <div class="visitor-avatar">${initial}</div>
+                            <div class="visitor-info">
+                                <div class="visitor-name">
+                                    <i class="fas ${deviceIcon}" style="margin-right: 0.5rem; font-size: 0.9rem;"></i>
+                                    ${visitor.browser} User
+                                </div>
+                                <div class="visitor-activity">
+                                    Active ${timeAgo} • ${visitor.pageViews} page views
+                                </div>
+                            </div>
+                            <div class="visitor-status"></div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            formatTimeAgo(ms) {
+                const seconds = Math.floor(ms / 1000);
+                if (seconds < 60) return 'just now';
+                const minutes = Math.floor(seconds / 60);
+                if (minutes < 60) return `${minutes} minute${minutes > 1 ? 's' : ''} ago`;
+                const hours = Math.floor(minutes / 60);
+                return `${hours} hour${hours > 1 ? 's' : ''} ago`;
+            }
+
+            destroy() {
+                if (this.heartbeatInterval) clearInterval(this.heartbeatInterval);
+                if (this.cleanupInterval) clearInterval(this.cleanupInterval);
+            }
+        }
+
+        // Initialize visitor tracker
+        let visitorTracker;
+
+        // Mobile Menu Toggle
+        function toggleMobileMenu() {
+            const navLinks = document.getElementById('navLinks');
+            const overlay = document.getElementById('mobileMenuOverlay');
+            
+            navLinks.classList.toggle('active');
+            overlay.classList.toggle('active');
+            
+            // Prevent body scroll when menu is open
+            if (navLinks.classList.contains('active')) {
+                document.body.style.overflow = 'hidden';
+            } else {
+                document.body.style.overflow = '';
+            }
+        }
+
+        // Close mobile menu
+        function closeMobileMenu() {
+            const navLinks = document.getElementById('navLinks');
+            const overlay = document.getElementById('mobileMenuOverlay');
+            
+            navLinks.classList.remove('active');
+            overlay.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+        
+        // Smooth scrolling for navigation links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                
+                const targetId = this.getAttribute('href');
+                const targetElement = document.querySelector(targetId);
+                
+                if (targetElement) {
+                    // Close mobile menu if open
+                    closeMobileMenu();
+                    
+                    window.scrollTo({
+                        top: targetElement.offsetTop - 70,
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+
+        // Authentication Functions
+        function showLoginModal() {
+            document.getElementById('loginModal').classList.add('active');
+        }
+
+        function closeLoginModal() {
+            document.getElementById('loginModal').classList.remove('active');
+            document.getElementById('loginForm').reset();
+        }
+
+        function login(username, password) {
+            if (username === OWNER_CREDENTIALS.username && password === OWNER_CREDENTIALS.password) {
+                localStorage.setItem('kodraelLoggedIn', 'true');
+                localStorage.setItem('kodraelUsername', 'Israel Oko');
+                isLoggedIn = true;
+                updateAuthUI();
+                closeLoginModal();
+                showToast('Login successful! Welcome back, Israel Oko', 'success');
+                
+                // Update view counter when logging in
+                const visitorData = JSON.parse(localStorage.getItem('kodraelVisitorData')) || {
+                    totalViews: 0,
+                    uniqueVisitors: [],
+                    dailyViews: {}
+                };
+                updateViewCounter(visitorData);
+                
+                return true;
+            } else {
+                showToast('Invalid username or password', 'error');
+                return false;
+            }
+        }
+
+        function logout() {
+            localStorage.setItem('kodraelLoggedIn', 'false');
+            localStorage.removeItem('kodraelUsername');
+            isLoggedIn = false;
+            updateAuthUI();
+            document.getElementById('adminPanel').classList.remove('active');
+            showToast('Logged out successfully', 'success');
+        }
+
+        function updateAuthUI() {
+            const loginBtn = document.getElementById('loginBtn');
+            const logoutBtn = document.getElementById('logoutBtn');
+            const newPostBtn = document.getElementById('newPostBtn');
+            const userInfo = document.getElementById('userInfo');
+            const username = document.getElementById('username');
+            const viewCounter = document.getElementById('viewCounter');
+            const liveVisitorsSection = document.getElementById('live-visitors');
+            const realtimeIndicator = document.getElementById('realtimeIndicator');
+
+            if (isLoggedIn) {
+                // Show admin elements
+                logoutBtn.style.display = 'block';
+                newPostBtn.style.display = 'block';
+                userInfo.style.display = 'block';
+                username.textContent = localStorage.getItem('kodraelUsername') || 'Owner';
+                viewCounter.classList.add('active');
+                liveVisitorsSection.classList.add('admin-visible');
+                realtimeIndicator.classList.add('admin-visible');
+                
+                // Initialize visitor tracker if not already initialized
+                if (!visitorTracker) {
+                    visitorTracker = new LiveVisitorTracker();
+                }
+            } else {
+                // Hide admin elements
+                logoutBtn.style.display = 'none';
+                newPostBtn.style.display = 'none';
+                userInfo.style.display = 'none';
+                viewCounter.classList.remove('active');
+                liveVisitorsSection.classList.remove('admin-visible');
+                realtimeIndicator.classList.remove('admin-visible');
+                
+                // Stop visitor tracker if it's running
+                if (visitorTracker) {
+                    visitorTracker.destroy();
+                    visitorTracker = null;
+                }
+            }
+            
+            // Re-render posts to update delete button visibility
+            renderPosts();
+        }
+
+        // Login Form Handler
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const username = document.getElementById('usernameInput').value;
+            const password = document.getElementById('passwordInput').value;
+            login(username, password);
+        });
+
+        // Toggle Admin Panel
+        function toggleAdminPanel() {
+            if (!isLoggedIn) {
+                showToast('Please login to create posts', 'error');
+                showLoginModal();
+                return;
+            }
+            const panel = document.getElementById('adminPanel');
+            panel.classList.toggle('active');
+            
+            // Close notifications if open
+            document.getElementById('notificationsDropdown').classList.remove('active');
+            
+            // Close mobile menu if open
+            closeMobileMenu();
+        }
+
+        // Toggle Notifications Dropdown
+        function toggleNotifications(event) {
+            event.preventDefault();
+            const dropdown = document.getElementById('notificationsDropdown');
+            dropdown.classList.toggle('active');
+            
+            // Close admin panel if open
+            document.getElementById('adminPanel').classList.remove('active');
+            
+            // Update notifications when opening
+            if (dropdown.classList.contains('active')) {
+                updateNotifications();
+            }
+        }
+
+        // Close dropdowns when clicking outside
+        document.addEventListener('click', function(event) {
+            const notificationsLink = document.getElementById('notificationsLink');
+            const notificationsDropdown = document.getElementById('notificationsDropdown');
+            const adminPanel = document.getElementById('adminPanel');
+            const newPostBtn = document.getElementById('newPostBtn');
+            
+            if (!notificationsLink.contains(event.target) && !notificationsDropdown.contains(event.target)) {
+                notificationsDropdown.classList.remove('active');
+            }
+            
+            if (!newPostBtn.contains(event.target) && !adminPanel.contains(event.target)) {
+                if (!adminPanel.contains(event.target)) {
+                    adminPanel.classList.remove('active');
+                }
+            }
+        });
+
+        // Mark all notifications as read
+        function markAllAsRead() {
+            posts.forEach(post => {
+                if (!readNotifications.includes(post.id)) {
+                    readNotifications.push(post.id);
+                }
+            });
+            localStorage.setItem('kodraelReadNotifications', JSON.stringify(readNotifications));
+            updateNotifications();
+            updateNotificationBadge();
+        }
+
+        // Update notifications list
+        function updateNotifications() {
+            const notificationsList = document.getElementById('notificationsList');
+            
+            if (posts.length === 0) {
+                notificationsList.innerHTML = `
+                    <div style="padding: 1rem; text-align: center; color: #888;">
+                        No updates yet
+                    </div>
+                `;
+                return;
+            }
+            
+            const recentPosts = posts.slice(0, 5);
+            
+            notificationsList.innerHTML = recentPosts.map(post => {
+                const isRead = readNotifications.includes(post.id);
+                return `
+                    <div class="notification-item ${!isRead ? 'unread' : ''}" onclick="scrollToPost(${post.id})">
+                        <div class="notification-content">
+                            ${post.image ? 
+                                `<img src="${post.image}" alt="${post.title}" class="notification-image">` :
+                                `<div class="notification-image" style="background-color: #f0f0f0; display: flex; align-items: center; justify-content: center;">
+                                    <i class="fas fa-cut" style="color: #ccc;"></i>
+                                </div>`
+                            }
+                            <div class="notification-text">
+                                <div class="notification-title">${post.title}</div>
+                                <div class="notification-time">${formatDate(post.date)}</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Update notification badge
+        function updateNotificationBadge() {
+            const badge = document.getElementById('notificationBadge');
+            const unreadCount = posts.filter(post => !readNotifications.includes(post.id)).length;
+            
+            if (unreadCount > 0) {
+                badge.textContent = unreadCount > 9 ? '9+' : unreadCount;
+                badge.style.display = 'flex';
+            } else {
+                badge.style.display = 'none';
+            }
+        }
+
+        // Scroll to specific post
+        function scrollToPost(postId) {
+            document.getElementById('notificationsDropdown').classList.remove('active');
+            
+            if (!readNotifications.includes(postId)) {
+                readNotifications.push(postId);
+                localStorage.setItem('kodraelReadNotifications', JSON.stringify(readNotifications));
+                updateNotificationBadge();
+            }
+            
+            document.getElementById('updates').scrollIntoView({ behavior: 'smooth' });
+            
+            setTimeout(() => {
+                const postElements = document.querySelectorAll('.update-card');
+                postElements.forEach(element => {
+                    if (element.dataset.postId == postId) {
+                        element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        element.style.boxShadow = '0 0 20px rgba(212, 175, 55, 0.5)';
+                        setTimeout(() => {
+                            element.style.boxShadow = '';
+                        }, 2000);
+                    }
+                });
+            }, 500);
+        }
+
+        // Preview Image
+        function previewImage(event) {
+            const file = event.target.files[0];
+            const preview = document.getElementById('imagePreview');
+            
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    preview.src = e.target.result;
+                    preview.classList.add('active');
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // Show Toast Notification
+        function showToast(message, type = 'success', duration = 3000) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = 'toast show ' + type;
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, duration);
+        }
+
+        // Track external link clicks
+        function trackExternalLink(platform) {
+            // Update visitor data
+            const visitorData = JSON.parse(localStorage.getItem('kodraelVisitorData')) || {
+                totalViews: 0,
+                uniqueVisitors: [],
+                dailyViews: {},
+                externalClicks: {}
+            };
+            
+            const today = new Date().toDateString();
+            
+            // Initialize external clicks for today if not exists
+            if (!visitorData.externalClicks[today]) {
+                visitorData.externalClicks[today] = {};
+            }
+            
+            // Increment click count for the platform
+            if (!visitorData.externalClicks[today][platform]) {
+                visitorData.externalClicks[today][platform] = 0;
+            }
+            visitorData.externalClicks[today][platform]++;
+            
+            // Save updated data
+            localStorage.setItem('kodraelVisitorData', JSON.stringify(visitorData));
+            
+            // Update view counter if logged in
+            if (isLoggedIn) {
+                updateViewCounter(visitorData);
+            }
+            
+            // Log the click for analytics
+            console.log(`External link clicked: ${platform}`);
+        }
+
+        // Share post function
+        function sharePost(postId, platform) {
+            const post = posts.find(p => p.id === postId);
+            if (!post) return;
+            
+            const url = window.location.href;
+            const text = `Check out this haircut: ${post.title}`;
+            
+            let shareUrl;
+            
+            switch(platform) {
+                case 'whatsapp':
+                    shareUrl = `https://wa.me/?text=${encodeURIComponent(text + ' ' + url)}`;
+                    break;
+                case 'facebook':
+                    shareUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`;
+                    break;
+                case 'twitter':
+                    shareUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`;
+                    break;
+                default:
+                    return;
+            }
+            
+            // Track the share
+            trackShare(postId, platform);
+            
+            // Open the share dialog
+            window.open(shareUrl, '_blank');
+        }
+
+        // Track post shares
+        function trackShare(postId, platform) {
+            // Update post shares data
+            const sharesData = JSON.parse(localStorage.getItem('kodraelPostShares')) || {};
+            
+            if (!sharesData[postId]) {
+                sharesData[postId] = {};
+            }
+            
+            if (!sharesData[postId][platform]) {
+                sharesData[postId][platform] = 0;
+            }
+            
+            sharesData[postId][platform]++;
+            
+            // Check if post is going viral (more than 10 shares total)
+            const totalShares = Object.values(sharesData[postId]).reduce((sum, count) => sum + count, 0);
+            
+            if (totalShares >= 10 && !post.isViral) {
+                // Mark post as viral
+                post.isViral = true;
+                
+                // Update posts array
+                const postIndex = posts.findIndex(p => p.id === postId);
+                if (postIndex !== -1) {
+                    posts[postIndex].isViral = true;
+                    localStorage.setItem('kodraelPosts', JSON.stringify(posts));
+                    
+                    // Show notification
+                    showToast('This post is going viral! 🎉', 'success');
+                    
+                    // Re-render posts to show viral badge
+                    renderPosts();
+                }
+            }
+            
+            // Save shares data
+            localStorage.setItem('kodraelPostShares', JSON.stringify(sharesData));
+        }
+
+        // Create Post
+        document.getElementById('postForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            if (!isLoggedIn) {
+                showToast('Please login to create posts', 'error');
+                return;
+            }
+            
+            const title = document.getElementById('postTitle').value;
+            const description = document.getElementById('postDescription').value;
+            const imageFile = document.getElementById('postImage').files[0];
+            
+            const now = new Date();
+            const postDate = now.toISOString();
+            
+            const post = {
+                id: Date.now(),
+                title: title,
+                description: description,
+                image: null,
+                date: postDate,
+                author: localStorage.getItem('kodraelUsername') || 'Owner',
+                minute: now.getMinutes(),
+                isViral: false
+            };
+            
+            if (imageFile) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    post.image = e.target.result;
+                    savePost(post);
+                }
+                reader.readAsDataURL(imageFile);
+            } else {
+                savePost(post);
+            }
+        });
+
+        function savePost(post) {
+            posts.unshift(post);
+            localStorage.setItem('kodraelPosts', JSON.stringify(posts));
+            
+            renderPosts();
+            updateNotifications();
+            updateNotificationBadge();
+            
+            document.getElementById('postForm').reset();
+            document.getElementById('imagePreview').classList.remove('active');
+            toggleAdminPanel();
+            
+            showToast('Post created successfully!', 'success');
+            
+            // Track post creation
+            const visitorData = JSON.parse(localStorage.getItem('kodraelVisitorData')) || {
+                totalViews: 0,
+                uniqueVisitors: [],
+                dailyViews: {},
+                postsCreated: 0
+            };
+            
+            visitorData.postsCreated++;
+            localStorage.setItem('kodraelVisitorData', JSON.stringify(visitorData));
+        }
+
+        // Delete Post - Only works when logged in
+        function deletePost(id) {
+            // Check if user is logged in
+            if (!isLoggedIn) {
+                showToast('You must be logged in to delete posts', 'error');
+                return;
+            }
+            
+            if (confirm('Are you sure you want to delete this post?')) {
+                posts = posts.filter(post => post.id !== id);
+                localStorage.setItem('kodraelPosts', JSON.stringify(posts));
+                renderPosts();
+                updateNotifications();
+                updateNotificationBadge();
+                showToast('Post deleted successfully!', 'success');
+            }
+        }
+
+        // Format Date
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            const now = new Date();
+            const diffTime = Math.abs(now - date);
+            const diffSeconds = Math.floor(diffTime / 1000);
+            const diffMinutes = Math.floor(diffSeconds / 60);
+            const diffHours = Math.floor(diffMinutes / 60);
+            const diffDays = Math.floor(diffHours / 24);
+            
+            if (diffSeconds < 60) {
+                return 'Just now';
+            } else if (diffMinutes < 60) {
+                return `${diffMinutes} minute${diffMinutes > 1 ? 's' : ''} ago`;
+            } else if (diffHours < 24) {
+                return `${diffHours} hour${diffHours > 1 ? 's' : ''} ago`;
+            } else if (diffDays === 1) {
+                return 'Yesterday at ' + date.toLocaleTimeString('en-US', { 
+                    hour: 'numeric', 
+                    minute: '2-digit',
+                    hour12: true 
+                });
+            } else if (diffDays < 7) {
+                return `${diffDays} days ago`;
+            } else {
+                return date.toLocaleDateString('en-US', { 
+                    month: 'short', 
+                    day: 'numeric', 
+                    year: 'numeric',
+                    hour: 'numeric',
+                    minute: '2-digit',
+                    hour12: true
+                });
+            }
+        }
+
+        // Handle Image Error
+        function handleImageError(img) {
+            img.style.display = 'none';
+            const container = img.parentElement;
+            const placeholder = document.createElement('div');
+            placeholder.className = 'image-placeholder';
+            placeholder.innerHTML = '<i class="fas fa-image"></i>';
+            container.appendChild(placeholder);
+        }
+
+        // Render Posts - Now visible to everyone
+        function renderPosts() {
+            const grid = document.getElementById('updatesGrid');
+            
+            if (posts.length === 0) {
+                grid.innerHTML = `
+                    <div style="grid-column: 1/-1; text-align: center; padding: 3rem;">
+                        <i class="fas fa-cut" style="font-size: 3rem; color: var(--accent-color); margin-bottom: 1rem;"></i>
+                        <h3>No posts yet</h3>
+                        <p>${isLoggedIn ? 'Click "New Post" to add your first haircut update!' : 'Check back soon for our latest work!'}</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            grid.innerHTML = posts.map(post => {
+                const postDate = new Date(post.date);
+                const formattedDate = postDate.toLocaleString('en-US', {
+                    month: 'short',
+                    day: 'numeric',
+                    year: 'numeric',
+                    hour: 'numeric',
+                    minute: '2-digit',
+                    hour12: true
+                });
+                
+                return `
+                <div class="update-card" data-post-id="${post.id}">
+                    ${post.isViral ? '<div class="viral-badge"><i class="fas fa-fire"></i> Viral</div>' : ''}
+                    <div class="update-image-container">
+                        ${post.image ? 
+                            `<img src="${post.image}" alt="${post.title}" class="update-image" onerror="handleImageError(this)">` :
+                            `<div class="image-placeholder">
+                                <i class="fas fa-cut"></i>
+                            </div>`
+                        }
+                    </div>
+                    <div class="update-content">
+                        <div class="update-header">
+                            <span class="update-date">
+                                <i class="fas fa-clock"></i> ${formatDate(post.date)}
+                            </span>
+                            ${isLoggedIn ? `<button class="delete-btn admin-only" onclick="deletePost(${post.id})">
+                                <i class="fas fa-trash"></i>
+                            </button>` : ''}
+                        </div>
+                        <h3 class="update-title">${post.title}</h3>
+                        <p class="update-description">${post.description}</p>
+                        ${post.author ? `<p style="margin-top: 0.5rem; font-size: 0.9rem; color: #999;">
+                            <i class="fas fa-user"></i> ${post.author}
+                        </p>` : ''}
+                        <p style="margin-top: 0.5rem; font-size: 0.8rem; color: #aaa;">
+                            <i class="fas fa-calendar"></i> Posted at ${formattedDate}
+                        </p>
+                        <div class="share-buttons">
+                            <button class="share-btn whatsapp" onclick="sharePost(${post.id}, 'whatsapp')">
+                                <i class="fab fa-whatsapp"></i> Share
+                            </button>
+                            <button class="share-btn facebook" onclick="sharePost(${post.id}, 'facebook')">
+                                <i class="fab fa-facebook"></i> Share
+                            </button>
+                            <button class="share-btn twitter" onclick="sharePost(${post.id}, 'twitter')">
+                                <i class="fab fa-twitter"></i> Share
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `}).join('');
+        }
+
+        // Update current time
+        function updateCurrentTime() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('en-US', {
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                hour12: true
+            });
+            const timeElement = document.getElementById('currentTime');
+            if (timeElement) {
+                timeElement.textContent = timeString;
+            }
+        }
+
+        // Real-time updates
+        function startRealtimeUpdates() {
+            setInterval(() => {
+                updateCurrentTime();
+                
+                // Update time displays in posts
+                const dateElements = document.querySelectorAll('.update-date');
+                dateElements.forEach(element => {
+                    const postId = element.closest('.update-card').dataset.postId;
+                    const post = posts.find(p => p.id == postId);
+                    if (post) {
+                        element.innerHTML = `<i class="fas fa-clock"></i> ${formatDate(post.date)}`;
+                    }
+                });
+                
+                // Update notification times
+                const notificationTimes = document.querySelectorAll('.notification-time');
+                notificationTimes.forEach(element => {
+                    const notificationItem = element.closest('.notification-item');
+                    if (notificationItem && notificationItem.onclick) {
+                        const postId = parseInt(notificationItem.onclick.toString().match(/scrollToPost\((\d+)\)/)[1]);
+                        const post = posts.find(p => p.id === postId);
+                        if (post) {
+                            element.textContent = formatDate(post.date);
+                        }
+                    }
+                });
+            }, 1000);
+        }
+
+        // Update view counter
+        function updateViewCounter(visitorData) {
+            const totalViewsElement = document.getElementById('totalViews');
+            const uniqueVisitorsElement = document.getElementById('uniqueVisitors');
+            const todayViewsElement = document.getElementById('todayViews');
+            
+            if (totalViewsElement) totalViewsElement.textContent = visitorData.totalViews;
+            if (uniqueVisitorsElement) uniqueVisitorsElement.textContent = visitorData.uniqueVisitors.length;
+            
+            const today = new Date().toDateString();
+            if (visitorData.dailyViews[today] && todayViewsElement) {
+                todayViewsElement.textContent = visitorData.dailyViews[today];
+            }
+        }
+
+        // Track page views
+        function trackPageView() {
+            const visitorData = JSON.parse(localStorage.getItem('kodraelVisitorData')) || {
+                totalViews: 0,
+                uniqueVisitors: [],
+                dailyViews: {}
+            };
+            
+            const today = new Date().toDateString();
+            const visitorId = sessionStorage.getItem('currentVisitorId') || 'anonymous';
+            
+            // Increment total views
+            visitorData.totalViews++;
+            
+            // Add to unique visitors if not already there
+            if (!visitorData.uniqueVisitors.includes(visitorId)) {
+                visitorData.uniqueVisitors.push(visitorId);
+            }
+            
+            // Increment daily views
+            if (!visitorData.dailyViews[today]) {
+                visitorData.dailyViews[today] = 0;
+            }
+            visitorData.dailyViews[today]++;
+            
+            // Save updated data
+            localStorage.setItem('kodraelVisitorData', JSON.stringify(visitorData));
+            
+            // Update view counter if logged in
+            if (isLoggedIn) {
+                updateViewCounter(visitorData);
+            }
+        }
+
+        // Load sample data if no posts exist
+        function loadSampleData() {
+            const samplePosts = [
+                {
+                    id: 1,
+                    title: "Classic Fade with Beard Trim",
+                    description: "Perfect combination of sharp fade and detailed beard grooming. Client loved the clean look!",
+                    image: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='300'%3E%3Crect fill='%23d4af37' width='400' height='300'/%3E%3Ctext fill='%231a1a1a' font-family='Arial' font-size='24' x='50%25' y='50%25' text-anchor='middle' dy='.3em'%3EFade Style%3C/text%3E%3C/svg%3E",
+                    date: new Date(Date.now() - 86400000).toISOString(),
+                    author: "Israel Oko",
+                    minute: new Date(Date.now() - 86400000).getMinutes(),
+                    isViral: false
+                },
+                {
+                    id: 2,
+                    title: "Modern Pompadour",
+                    description: "Contemporary take on the classic pompadour with textured top and clean sides.",
+                    image: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='300'%3E%3Crect fill='%23333' width='400' height='300'/%3E%3Ctext fill='%23d4af37' font-family='Arial' font-size='24' x='50%25' y='50%25' text-anchor='middle' dy='.3em'%3EPompadour%3C/text%3E%3C/svg%3E",
+                    date: new Date(Date.now() - 172800000).toISOString(),
+                    author: "Israel Oko",
+                    minute: new Date(Date.now() - 172800000).getMinutes(),
+                    isViral: false
+                },
+                {
+                    id: 3,
+                    title: "Textured Crop Cut",
+                    description: "Short and stylish crop with plenty of texture for a modern, edgy look.",
+                    image: null,
+                    date: new Date(Date.now() - 259200000).toISOString(),
+                    author: "Israel Oko",
+                    minute: new Date(Date.now() - 259200000).getMinutes(),
+                    isViral: false
+                }
+            ];
+            
+            posts = samplePosts;
+            localStorage.setItem('kodraelPosts', JSON.stringify(posts));
+        }
+
+        // Initialize the page
+        document.addEventListener('DOMContentLoaded', function() {
+            // Track page view
+            trackPageView();
+            
+            updateAuthUI();
+            
+            // Load posts from localStorage
+            const storedPosts = localStorage.getItem('kodraelPosts');
+            if (storedPosts) {
+                try {
+                    posts = JSON.parse(storedPosts);
+                } catch (e) {
+                    console.error('Error loading posts:', e);
+                    posts = [];
+                }
+            }
+            
+            if (posts.length === 0) {
+                loadSampleData();
+            }
+            
+            // Render posts for all visitors
+            renderPosts();
+            updateNotifications();
+            updateNotificationBadge();
+            
+            // Start real-time updates
+            startRealtimeUpdates();
+        });
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const loginModal = document.getElementById('loginModal');
+            if (event.target === loginModal) {
+                closeLoginModal();
+            }
+        }
+
+        // Cleanup on page unload
+        window.addEventListener('beforeunload', function() {
+            if (visitorTracker) {
+                visitorTracker.destroy();
+            }
+        });
+    </script>
+</body>
+</html>
